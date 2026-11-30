@@ -1,5 +1,7 @@
 ---
 layout: home
+title: "AI 视频创作教程：代码动画与低生成量短视频实战"
+description: "面向零基础创作者的 AI 短视频教程，学习用 HTML、Canvas、Three.js 制作代码动画，并完成 Vibe 知识短片、像素音乐 MV 和 AI 故事视频。"
 
 hero:
   name: "AI 视频创作实验室"

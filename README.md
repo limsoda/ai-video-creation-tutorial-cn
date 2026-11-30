@@ -29,6 +29,8 @@ npm run docs:dev
 npm run docs:build
 ```
 
+构建会在站点根目录生成 `sitemap.xml`。新增教程页时，请在 Markdown frontmatter 中填写准确的 `title` 和 `description`；站点配置会为每页生成 canonical URL 和分享元数据。它们能帮助搜索引擎理解页面，但不保证收录或排名。
+
 ## 运行像素 MV 示例
 
 无需安装依赖。进入 `examples/pixel-mv/` 后用现代浏览器打开 `index.html`。如需本地服务器：

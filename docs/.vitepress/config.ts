@@ -1,12 +1,35 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
+const siteBase = '/ai-video-creation-tutorial-cn/'
+const siteUrl = `https://limsoda.github.io${siteBase}`
+
 export default withMermaid(
   defineConfig({
-    base: '/ai-video-creation-tutorial-cn/',
+    base: siteBase,
     title: 'AI 视频创作实验室',
     description: '从 AI 脚本、代码动画到短视频发布的中文实战教程',
     lang: 'zh-CN',
+    sitemap: {
+      hostname: siteUrl
+    },
+    transformPageData(pageData) {
+      const path = pageData.relativePath
+        .replace(/index\.md$/, '')
+        .replace(/\.md$/, '.html')
+      const canonicalUrl = new URL(path, siteUrl).href
+      const head = pageData.frontmatter.head ??= []
+
+      head.push(
+        ['link', { rel: 'canonical', href: canonicalUrl }],
+        ['meta', { property: 'og:type', content: pageData.frontmatter.layout === 'home' ? 'website' : 'article' }],
+        ['meta', { property: 'og:title', content: pageData.title }],
+        ['meta', { property: 'og:description', content: pageData.description }],
+        ['meta', { property: 'og:url', content: canonicalUrl }],
+        ['meta', { property: 'og:site_name', content: 'AI 视频创作实验室' }],
+        ['meta', { name: 'twitter:card', content: 'summary' }]
+      )
+    },
     mermaid: {
       theme: 'default'
     },

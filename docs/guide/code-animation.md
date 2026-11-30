@@ -1,3 +1,8 @@
+---
+title: "代码动画短视频教程：HTML、SVG、Canvas 到 Three.js"
+description: "零基础学习用 HTML、SVG、Canvas 和 Three.js 制作可控短视频画面，包含可运行的 Three.js 入门场景与音频响应原理。"
+---
+
 # 代码动画入门：HTML 到 Three.js
 
 **Three.js 是做 3D 的 JavaScript 库，不是视频生成 AI**。它让浏览器能画出三维物体、灯光、材质和相机；你写规则，浏览器按规则绘制每一帧。它适合可控的几何、空间、粒子和镜头，不会自动替你写故事或生成真人表演。
