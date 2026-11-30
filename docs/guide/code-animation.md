@@ -1,6 +1,6 @@
 # 代码动画入门：HTML 到 Three.js
 
-**Three.js 是做 3D 的 JavaScript 库，不是视频生成 AI。**它让浏览器能画出三维物体、灯光、材质和相机；你写规则，浏览器按规则绘制每一帧。它适合可控的几何、空间、粒子和镜头，不会自动替你写故事或生成真人表演。
+**Three.js 是做 3D 的 JavaScript 库，不是视频生成 AI**。它让浏览器能画出三维物体、灯光、材质和相机；你写规则，浏览器按规则绘制每一帧。它适合可控的几何、空间、粒子和镜头，不会自动替你写故事或生成真人表演。
 
 如果你完全没写过代码，按下面的顺序学。你可以跳过不需要的层级。
 
@@ -14,7 +14,7 @@
 | Three.js | 浏览器里的 3D 小舞台 | 3D 物体、相机、光照、空间粒子 | 需要学场景/相机/材质；低性能设备需降负载 |
 | Remotion | 用 React 写时间线和画面 | 字幕、数据视频、可重复逐帧渲染 | 学习成本更高；使用前核对许可和商业条款 |
 
-**推荐默认：**先用 HTML/SVG；画面确实要随音乐实时绘制时用 Canvas；只有确实需要空间感时上 Three.js。一个好作品不等于代码越复杂越好。
+**推荐默认**：先用 HTML/SVG；画面确实要随音乐实时绘制时用 Canvas；只有确实需要空间感时上 Three.js。一个好作品不等于代码越复杂越好。
 
 ## 浏览器如何把画面变成视频
 
@@ -39,13 +39,28 @@ npm install three
 npm run dev
 ```
 
-打开终端打印的本地地址。在 `index.html` 的 `<body>` 中放一个画布容器：
+打开终端打印的本地地址。然后用 VS Code 打开 `my-three-scene` 文件夹，把根目录的 `index.html` **整个替换**为下面的内容（保留入口脚本）：
 
 ```html
-<canvas id="scene"></canvas>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的第一个 Three.js 场景</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
 ```
 
-将 `src/main.js` 改成下面的最小 3D 场景：
+再打开 `src/main.js`，把文件内容整个替换为下面的最小 3D 场景并保存。回到浏览器，Vite 通常会自动刷新；如果开发服务器已经停止，再回终端运行 `npm run dev`：
 
 ```js
 import * as THREE from 'three'
@@ -97,7 +112,7 @@ requestAnimationFrame(animate)
 
 ## 让画面响应音乐
 
-Web Audio API 可以分析当前播放声音的频率。将低频能量映射到球体大小，将中高频映射到粒子亮度或颜色。不要让所有东西都一起抖：挑 1–2 个视觉变量，节奏才会清楚。
+Web Audio API 可以分析当前播放声音的频率。将低频能量映射到球体大小，将中高频映射到粒子亮度或颜色。不要让所有东西都一起抖：挑 1–2 个视觉变量，节奏才会清楚。下面是代码片段，不是独立可运行的完整页面；它假设页面里已有名为 `audioElement` 的 `<audio>` 元素。真实项目中应在用户点击后创建 `AudioContext`，这里省略了按钮和音频加载代码。
 
 ```js
 const audioContext = new AudioContext()
@@ -115,7 +130,20 @@ function readBass() {
 }
 ```
 
-此代码只演示**概念**：要把它放进一个真实项目，需要确保 `audioElement` 已创建、音频由用户点击播放，并处理浏览器的 `AudioContext` 手势限制。完整的无依赖实战放在[音乐像素 MV](/guide/music-mv)的示例中。
+把 `readBass()` 放到上一节已有的动画循环中，放在 `renderer.render(scene, camera)` 前面：
+
+```js
+const animate = (time) => {
+  orb.rotation.x = time * 0.00025
+  orb.rotation.y = time * 0.0004
+  readBass()
+  renderer.render(scene, camera)
+  requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate)
+```
+
+`AudioContext` 必须在用户点击后启动，音频需要实际播放才会有频率数据。完整的音频选择、播放和录制流程见[音乐像素 MV](/guide/music-mv)；刚入门时建议先跑通那个 Demo，不必马上把这段音频分析代码加进 Three.js。
 
 ## 给 AI 的代码任务要小、可验收
 

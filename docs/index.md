@@ -13,7 +13,7 @@ hero:
       text: 从零开始
       link: /guide/start-here
     - theme: alt
-      text: 先看可运行 Demo
+      text: 做一个可运行 Demo
       link: /guide/music-mv
 
 features:
