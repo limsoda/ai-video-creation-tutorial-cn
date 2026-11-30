@@ -10,6 +10,9 @@
 - 按需从 HTML/SVG 学到 Canvas 和 Three.js，不要求新手一开始学 3D。
 - 有一个不依赖在线模型的 [Canvas 像素 MV Demo](./examples/pixel-mv/)，可用自己的本地音频录制 WebM。
 - 收录 Vibe 知识、AI 故事短片和音乐可视化案例，并标出来源和案例边界。
+- 有一个[视频灵感收藏夹](./docs/reference/inspiration.md)，可逐步添加你在抖音、小红书、视频号看到的公开作品链接和个人观察。
+
+教程正文在 `docs/` 中，代码示例在 `examples/` 中。外部案例和工具资料以链接引用为主，不把第三方视频或文章复制进仓库。
 
 ## 本地预览教程站
 

@@ -36,7 +36,8 @@ export default withMermaid(
         { text: '开工路线', link: '/guide/start-here' },
         { text: '代码动画', link: '/guide/code-animation' },
         { text: '作品实战', link: '/guide/knowledge-short' },
-        { text: '案例与工具', link: '/reference/cases' }
+        { text: '案例与工具', link: '/reference/cases' },
+        { text: '灵感收藏夹', link: '/reference/inspiration' }
       ],
       sidebar: [
         {
@@ -58,6 +59,7 @@ export default withMermaid(
         {
           text: '灵感与资料',
           items: [
+            { text: '视频灵感收藏夹', link: '/reference/inspiration' },
             { text: '案例与行业观察', link: '/reference/cases' },
             { text: '工具、术语与来源', link: '/reference/tools' }
           ]

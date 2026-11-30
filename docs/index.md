@@ -29,6 +29,9 @@ features:
   - title: 🧪 案例有出处
     details: 看 Vibe 知识、AI 故事短片和音乐可视化案例，也学会分辨报道、论文和宣传口径。
     link: /reference/cases
+  - title: 📌 视频灵感收藏夹
+    details: 把你在抖音、小红书、视频号看到的好作品链接和自己的观察慢慢收集起来。
+    link: /reference/inspiration
 ---
 
 ## 这不是 Seedance 教程
@@ -56,6 +59,7 @@ features:
 | 做 AI 音乐、像素风、节拍视觉 | [AI 音乐像素 MV](/guide/music-mv) | 一个不用框架、浏览器就能运行和录制的 Demo |
 | 做一个有情节的 AI 短故事 | [AI 短篇故事](/guide/story-short) | 从一句故事到分镜、角色参考和少量生成镜头 |
 | 想知道 Three.js 是什么 | [代码动画入门](/guide/code-animation) | 从 HTML / SVG 到 Canvas、Three.js、Remotion 的选择图 |
+| 收藏刷到的好视频 | [视频灵感收藏夹](/reference/inspiration) | 按平台保存公开链接，并记下自己想学的地方 |
 
 ## 建议的学习顺序
 
@@ -63,7 +67,7 @@ features:
 2. 跟着[代码动画入门](/guide/code-animation)认识浏览器画面和视频渲染。
 3. 选一个[知识短片](/guide/knowledge-short)、[音乐 MV](/guide/music-mv)或[故事短片](/guide/story-short)完整做一遍。
 4. 按[发布前检查表](/guide/publish)导出竖屏版本。
-5. 去[案例与观察](/reference/cases)找灵感，去[工具与来源](/reference/tools)核验工具和资料。
+5. 去[案例与观察](/reference/cases)看已整理的案例，或在[视频灵感收藏夹](/reference/inspiration)添加你自己的发现；去[工具与来源](/reference/tools)核验工具和资料。
 
 ::: tip 最重要的一句话
 AI 可以帮你生产素材，但选什么、信什么、删什么、怎样让观众看懂，仍然是创作者的工作。
