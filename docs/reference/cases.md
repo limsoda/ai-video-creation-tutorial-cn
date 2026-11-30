@@ -75,3 +75,5 @@ AutoMV 是 2025 年发表、之后持续更新的研究项目，研究如何把�
 继续看[工具、术语与来源](/reference/tools)。
 
 看到新的好作品，可以记到[视频灵感收藏夹](/reference/inspiration)；这里记录链接和自己的观察，不转载作品文件。
+
+想找其他 AI 视频教程和代码生成视频项目，见[同行项目与友情链接](/reference/related-projects)。

@@ -34,6 +34,9 @@ features:
   - title: 📌 视频灵感收藏夹
     details: 把你在抖音、小红书、视频号看到的好作品链接和自己的观察慢慢收集起来。
     link: /reference/inspiration
+  - title: 🤝 同行项目与友情链接
+    details: 发现 AI 生成视频、代码动画和音乐可视化的其他教程、项目与案例。
+    link: /reference/related-projects
 ---
 
 ## 这不是 Seedance 教程
@@ -70,6 +73,7 @@ features:
 3. 选一个[知识短片](/guide/knowledge-short)、[音乐 MV](/guide/music-mv)或[故事短片](/guide/story-short)完整做一遍。
 4. 按[发布前检查表](/guide/publish)导出竖屏版本。
 5. 去[案例与观察](/reference/cases)看已整理的案例，或在[视频灵感收藏夹](/reference/inspiration)添加你自己的发现；去[工具与来源](/reference/tools)核验工具和资料。
+6. 想比较其他教程和制作路线，可以看[同行项目与友情链接](/reference/related-projects)。
 
 ::: tip 最重要的一句话
 AI 可以帮你生产素材，但选什么、信什么、删什么、怎样让观众看懂，仍然是创作者的工作。
