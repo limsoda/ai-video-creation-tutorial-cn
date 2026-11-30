@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>像素城市 · 音乐视觉 Demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #10101a;
+        color: #f5f0e7;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(240px, 360px) minmax(260px, 1fr);
+        gap: 36px;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+      }
+
+      main { max-width: 430px; }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(28px, 5vw, 42px);
+        letter-spacing: -0.04em;
+      }
+
+      p { color: #b6b4c7; line-height: 1.65; }
+
+      label, button {
+        display: block;
+        width: 100%;
+        margin-top: 16px;
+      }
+
+      label { font-size: 14px; color: #ddd9ed; }
+
+      input { display: block; width: 100%; margin-top: 8px; }
+
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 16px;
+        color: #151322;
+        background: #a99aff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:disabled { opacity: .45; cursor: not-allowed; }
+
+      button.secondary {
+        border: 1px solid #514d69;
+        color: #f5f0e7;
+        background: #211f30;
+      }
+
+      #status { min-height: 48px; font-size: 14px; }
+
+      .stage {
+        width: min(100%, 430px);
+        justify-self: center;
+        border: 1px solid #39364e;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #171626;
+        box-shadow: 0 24px 90px #0008;
+      }
+
+      canvas { display: block; width: 100%; height: auto; }
+
+      audio { width: 100%; margin-top: 18px; }
+
+      .note { font-size: 12px; color: #8e8ba2; }
+
+      @media (max-width: 760px) {
+        body { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px; }
+        main { justify-self: center; width: min(100%, 430px); }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>AI 视频创作实验室 · Canvas Demo</p>
+      <h1>把一首歌，变成一座像素城市。</h1>
+      <p>选择你有权使用的本地音频，观察低频如何驱动画面。素材只在当前浏览器处理，不会上传。</p>
+
+      <label for="audio-file">选择本地音频文件
+        <input id="audio-file" type="file" accept="audio/*">
+      </label>
+
+      <audio id="player" controls></audio>
+      <button id="record" disabled>录制 WebM</button>
+      <button id="stop" class="secondary" disabled>停止并下载</button>
+      <p id="status" role="status" aria-live="polite">选择音频后即可开始录制。</p>
+      <p class="note">录制期间请保持此页面在前台。导出为 WebM；转换为 MP4 前请先检查音画同步和素材授权。</p>
+    </main>
+
+    <section class="stage" aria-label="竖屏像素动画预览">
+      <canvas id="scene" width="1080" height="1920"></canvas>
+    </section>
+
+    <script>
+      const canvas = document.querySelector('#scene')
+      const ctx = canvas.getContext('2d')
+      const player = document.querySelector('#player')
+      const fileInput = document.querySelector('#audio-file')
+      const recordButton = document.querySelector('#record')
+      const stopButton = document.querySelector('#stop')
+      const status = document.querySelector('#status')
+
+      const scenes = [
+        { start: 0, end: 6, sky: '#191a38', glow: '#ffbf83', lyric: '夜色刚刚落下来' },
+        { start: 6, end: 12, sky: '#162b46', glow: '#71e2d0', lyric: '街灯替我说晚安' },
+        { start: 12, end: 19, sky: '#30244b', glow: '#f48db7', lyric: '星星穿过旧车站' },
+        { start: 19, end: 26, sky: '#162533', glow: '#ffd17c', lyric: '明天会有新的海岸' }
+      ]
+
+      let audioContext
+      let analyser
+      let frequencyData
+      let audioDestination
+      let recorder
+      let audioUrl
+
+      const stars = Array.from({ length: 64 }, (_, index) => ({
+        x: (index * 197 + 43) % canvas.width,
+        y: (index * 311 + 87) % 1030,
+        size: index % 7 === 0 ? 8 : 4,
+        phase: index * 0.73
+      }))
+
+      function currentScene(time) {
+        return scenes.find((scene) => time >= scene.start && time < scene.end) || scenes[scenes.length - 1]
+      }
+
+      function readBass() {
+        if (!analyser) return 0
+        analyser.getByteFrequencyData(frequencyData)
+        const total = frequencyData.slice(0, 10).reduce((sum, value) => sum + value, 0)
+        return total / (10 * 255)
+      }
+
+      function drawCity(scene, bass, time) {
+        const sky = ctx.createLinearGradient(0, 0, 0, canvas.height)
+        sky.addColorStop(0, scene.sky)
+        sky.addColorStop(1, '#101522')
+        ctx.fillStyle = sky
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+        for (const star of stars) {
+          const blink = 0.35 + (Math.sin(time * 1.4 + star.phase) + 1) * 0.18
+          ctx.globalAlpha = blink
+          ctx.fillStyle = '#fff2c7'
+          ctx.fillRect(star.x, star.y, star.size, star.size)
+        }
+        ctx.globalAlpha = 1
+
+        const sunSize = 240 + bass * 55
+        ctx.fillStyle = scene.glow
+        ctx.globalAlpha = 0.14
+        ctx.beginPath()
+        ctx.arc(760, 760, sunSize * 1.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.globalAlpha = 1
+        ctx.fillRect(760 - sunSize / 2, 760 - sunSize / 2, sunSize, sunSize)
+
+        const buildings = [
+          [0, 1030, 160, 560], [145, 930, 210, 660], [340, 1080, 170, 510],
+          [495, 890, 185, 700], [670, 1010, 190, 580], [845, 945, 235, 645]
+        ]
+        for (let b = 0; b < buildings.length; b++) {
+          const [x, y, width, height] = buildings[b]
+          ctx.fillStyle = b % 2 ? '#202641' : '#1a2038'
+          ctx.fillRect(x, y, width, height)
+          for (let wx = x + 24; wx < x + width - 18; wx += 38) {
+            for (let wy = y + 34; wy < y + height - 20; wy += 54) {
+              const lit = ((Math.floor(wx / 38) * 3 + Math.floor(wy / 54) + b) % 4) !== 0
+              if (!lit) continue
+              ctx.globalAlpha = 0.45 + bass * 0.35
+              ctx.fillStyle = (Math.floor(wx + wy) % 2) ? scene.glow : '#9ee8df'
+              ctx.fillRect(wx, wy, 13, 19)
+            }
+          }
+        }
+        ctx.globalAlpha = 1
+
+        ctx.fillStyle = '#101522'
+        ctx.fillRect(0, 1580, canvas.width, 340)
+        ctx.fillStyle = '#34334a'
+        ctx.fillRect(0, 1580, canvas.width, 8)
+        ctx.fillStyle = '#6e6470'
+        ctx.fillRect(90, 1710, 900, 5)
+
+        const barCount = 34
+        const barWidth = 15
+        const gap = 12
+        const totalWidth = barCount * (barWidth + gap)
+        for (let i = 0; i < barCount; i++) {
+          const wave = (Math.sin(time * 4 + i * 0.62) + 1) / 2
+          const height = 16 + wave * 88 + bass * 150
+          ctx.globalAlpha = 0.4 + wave * 0.6
+          ctx.fillStyle = i % 4 === 0 ? scene.glow : '#8be4dd'
+          ctx.fillRect((canvas.width - totalWidth) / 2 + i * (barWidth + gap), 1515 - height, barWidth, height)
+        }
+        ctx.globalAlpha = 1
+      }
+
+      function draw() {
+        const time = player.currentTime || 0
+        const scene = currentScene(time)
+        const bass = readBass()
+        drawCity(scene, bass, time)
+
+        ctx.textAlign = 'center'
+        ctx.fillStyle = '#d1c9ed'
+        ctx.font = '600 30px system-ui, sans-serif'
+        ctx.fillText('MIDNIGHT PIXEL RADIO', canvas.width / 2, 150)
+
+        ctx.fillStyle = '#fff8e9'
+        ctx.font = '700 66px system-ui, sans-serif'
+        ctx.fillText(scene.lyric, canvas.width / 2, 1320)
+
+        ctx.fillStyle = '#c4bfd2'
+        ctx.font = '32px system-ui, sans-serif'
+        ctx.fillText('原创音乐 · 像素城市 · 代码动效', canvas.width / 2, 1390)
+        requestAnimationFrame(draw)
+      }
+
+      function setStatus(message) {
+        status.textContent = message
+      }
+
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files?.[0]
+        if (!file) return
+        if (audioUrl) URL.revokeObjectURL(audioUrl)
+        audioUrl = URL.createObjectURL(file)
+        player.src = audioUrl
+        recordButton.disabled = false
+        setStatus(`已载入「${file.name}」。点击录制后将从头播放并捕获画面与音频。`)
+      })
+
+      async function prepareAudio() {
+        if (!audioContext) {
+          audioContext = new AudioContext()
+          analyser = audioContext.createAnalyser()
+          analyser.fftSize = 512
+          frequencyData = new Uint8Array(analyser.frequencyBinCount)
+          audioDestination = audioContext.createMediaStreamDestination()
+          const source = audioContext.createMediaElementSource(player)
+          source.connect(analyser)
+          analyser.connect(audioContext.destination)
+          analyser.connect(audioDestination)
+        }
+        await audioContext.resume()
+      }
+
+      recordButton.addEventListener('click', async () => {
+        if (!player.src) return
+        if (!window.MediaRecorder || !canvas.captureStream) {
+          setStatus('当前浏览器不支持 Canvas 录制，请换用较新的 Chrome 或 Edge。')
+          return
+        }
+
+        let discardThisRecording = false
+        const recordingChunks = []
+        try {
+          await prepareAudio()
+          const videoStream = canvas.captureStream(30)
+          const tracks = [...videoStream.getVideoTracks(), ...audioDestination.stream.getAudioTracks()]
+          const stream = new MediaStream(tracks)
+          const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus']
+            .find((type) => MediaRecorder.isTypeSupported(type))
+          recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+          recorder.addEventListener('dataavailable', (event) => {
+            if (event.data.size > 0) recordingChunks.push(event.data)
+          })
+          recorder.addEventListener('stop', () => {
+            if (discardThisRecording) return
+            const blob = new Blob(recordingChunks, { type: recorder.mimeType || 'video/webm' })
+            if (!blob.size) {
+              setStatus('没有录到视频数据。请确认浏览器支持 MediaRecorder 后重试。')
+              return
+            }
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.download = 'pixel-mv-demo.webm'
+            link.click()
+            setTimeout(() => URL.revokeObjectURL(url), 30000)
+            setStatus('录制完成，已下载 pixel-mv-demo.webm。请播放检查音画同步。')
+          })
+
+          player.currentTime = 0
+          recorder.start(250)
+          recordButton.disabled = true
+          stopButton.disabled = false
+          await player.play()
+          setStatus('正在录制。请保持页面前台，音乐结束时会自动停止。')
+        } catch (error) {
+          discardThisRecording = true
+          if (recorder?.state === 'recording') recorder.stop()
+          player.pause()
+          stopButton.disabled = true
+          recordButton.disabled = !player.src
+          setStatus(`录制失败：${error.message || '请检查浏览器权限并重试。'}`)
+        }
+      })
+
+      function stopRecording() {
+        if (recorder?.state === 'recording') recorder.stop()
+        player.pause()
+        stopButton.disabled = true
+        recordButton.disabled = !player.src
+      }
+
+      stopButton.addEventListener('click', stopRecording)
+      player.addEventListener('ended', stopRecording)
+      requestAnimationFrame(draw)
+    </script>
+  </body>
+</html>

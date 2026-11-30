@@ -1,7 +1,7 @@
 {
-  "name": "vitepress-tutorial-template-cn",
+  "name": "ai-video-creation-tutorial-cn",
   "version": "1.0.0",
-  "description": "基于 VitePress 的极简苹果风格中文模板",
+  "description": "面向零基础创作者的 AI 视频创作中文教程",
   "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev docs",
